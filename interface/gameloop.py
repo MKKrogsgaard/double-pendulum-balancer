@@ -33,12 +33,12 @@ TEXT_COLOR = (60, 60, 60)
 
 
 ### Mouse force on cart ###
-def cart_force_from_mouse(mouse_x, mouse_vx, pendulum):
+def cart_force_from_mouse(mouse_x, pendulum):
     '''
     Applies a dampened spring force that moves the cart in the direction of the mouse.
 
     Args:
-        mouse_vx (float): Mouse velocity along the track.
+        mouse_x (float): Mouse position along the track.
 
     Returns:
         float: Force F on the cart.
@@ -150,10 +150,6 @@ def main():
     paused = False
     running = True
 
-    mouse_x_prev = None
-    mouse_x = None
-    mouse_vx = 0
-
     while running:
         frame_DeltaT = clock.tick(FPS) / 1000 # Time since last frame in seconds
         # 1. Handle input
@@ -178,18 +174,11 @@ def main():
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                 dragging = False
 
-        # 2. Update mouse x position and velocity
-        mouse_x_prev = mouse_x # Mouse position in previous frame
-        mouse_x = screen_to_world_x(pygame.mouse.get_pos()[0]) # Current mouse position
-
-        if mouse_x_prev is not None:
-            mouse_vx = (mouse_x - mouse_x_prev) / frame_DeltaT
-
         # 2. Advance the physics by one frame's worth of time
         if not paused:
             for _ in range(STEPS_PER_FRAME):
                 if dragging:
-                    F = cart_force_from_mouse(mouse_x, mouse_vx, pendulum)
+                    F = cart_force_from_mouse(screen_to_world_x(pygame.mouse.get_pos()[0]), pendulum)
                 else:
                     F = 0.0
                 pendulum.update_state_vector(F)
