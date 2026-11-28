@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import tqdm
 
-import physics as phys
+from physics import phys
 
 # This is just a quick test to see if energy is conserved over time for different values of dt.
 # Also helpful to find the suitable value of dt for the simulation!

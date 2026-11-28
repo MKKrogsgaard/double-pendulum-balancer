@@ -4,7 +4,6 @@
 g = 9.80 # Gravitational acceleration (I don't care if it's 'not pythonic', it's just wrong to write this with a capital g :P)
 DEFAULT_PENDULUM_PARAMS = (1, 1, 0.1, 1, 0.1, 0) # (m_0, m_1, l_1, m_2, l_2, k)
 
-# This file should implement the numerical integration.
 import numpy as np
 
 def compute_A_matrix(s, pendulum_params):
