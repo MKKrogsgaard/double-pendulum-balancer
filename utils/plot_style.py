@@ -97,7 +97,7 @@ def figsize(width: str | float = "single", aspect: float = GOLDEN,
 
 def savefig(fig, name: str, formats=("pdf", "png"), directory: Path | str = PLOT_DIR):
     """
-    Save 'fig' as plots/<name>.<fmt> for each format; returns the path the figure was saved to.
+    Save 'fig' as plots/<name>.<fmt> for each format; returns the paths the figure was saved to.
 
     'name' may contain subfolders, e.g. "m1/energy_drift".
     """

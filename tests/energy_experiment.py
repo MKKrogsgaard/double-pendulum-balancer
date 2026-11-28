@@ -1,5 +1,9 @@
 import numpy as np
+
 import matplotlib.pyplot as plt
+from utils import plot_style as ps
+ps.use_style(context="notebook", palette="muted")  # Use the project style for plots
+
 import tqdm
 
 from physics import phys
@@ -11,11 +15,10 @@ from physics import phys
 s_0 = np.array([0, 0.05, -0.05, 0, 0, 0])
 
 # Plot the relative error over time on a log scale for different values of dt
-dts = [0.1, 0.01, 0.001, 0.0001]
-
-plt.figure(figsize=(10, 6))
+dts = [0.0001, 0.0005, 0.001, 0.005, 0.01]
+fig, ax = plt.subplots()
 for dt in dts:
-    time_arr = np.arange(0, 1e2, dt)
+    time_arr = np.arange(0, 60, dt) # Simulate 1 minute of motion
     energies = np.empty(time_arr.shape)
     relative_errors = np.empty(time_arr.shape)
     s_arr = np.array([s_0 for x in range(len(time_arr))])
@@ -37,14 +40,13 @@ for dt in dts:
         else:
             relative_errors[i] = abs(E_current - energies[0]) / abs(energies[0])
 
-    plt.plot(time_arr, relative_errors, label=f"dt={dt}")
+    ax.plot(time_arr, relative_errors, label=f"$dt = {dt}$ s")
 
-plt.title("Relative Error of Total Energy Over Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Relative Error")
-plt.yscale("log")
-plt.legend()
-plt.savefig("plots/energy_conservation_test.png", dpi=300)
+ax.set_xlabel("$t$ (s)")
+ax.set_ylabel("$\\frac{|E(t) - E(0)|}{|E(0)|}$")
+ax.set_yscale("log")
+ax.legend()
+ps.savefig(fig, "energy_conservation_test")
 plt.show()
 
 # Turns out that dt=0.001 is a good value. It keeps the relative error low, and lower values approach machine error (1e-16) and give negligible benefit...
