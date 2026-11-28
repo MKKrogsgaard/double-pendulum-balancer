@@ -30,7 +30,7 @@ class DoublePendulum:
 
         # Second sphere
         self.x_2 = self.x_1 + self.l_2 * np.sin(theta_2)
-        self.y_2 = self.y_1 - self.l_2 * np
+        self.y_2 = self.y_1 - self.l_2 * np.cos(theta_2)
 
     def update_state_vector(self, F=0):
         '''
