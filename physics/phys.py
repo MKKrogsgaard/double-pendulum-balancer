@@ -1,10 +1,9 @@
+import numpy as np
+
 ### EVERYTHING IS IN SI-UNITS ###
 
 # Hard-coded constants
 g = 9.80 # Gravitational acceleration (I don't care if it's 'not pythonic', it's just wrong to write this with a capital g :P)
-DEFAULT_PENDULUM_PARAMS = (1, 1, 0.1, 1, 0.1, 0) # (m_0, m_1, l_1, m_2, l_2, k)
-
-import numpy as np
 
 def compute_A_matrix(s, pendulum_params):
     '''
@@ -27,8 +26,6 @@ def compute_A_matrix(s, pendulum_params):
     return np.array([[M, Mm * l_1 * np.cos(theta_1), m_2 * l_2 * np.cos(theta_2)],
                     [Mm * l_1 * np.cos(theta_1), Mm * l_1**2, m_2 * l_1 * l_2 * np.cos(dtheta)],
                     [m_2 * l_2 * np.cos(theta_2), m_2 * l_1 * l_2 * np.cos(dtheta), m_2 * l_2**2]])
-
-
 
 def compute_b_vector(s, F, pendulum_params):
     '''
@@ -53,8 +50,6 @@ def compute_b_vector(s, F, pendulum_params):
                     - m_2 * l_1 * l_2 * theta_2_dot**2 * np.sin(dtheta) - Mm * g * l_1 * np.sin(theta_1),
                     m_2 * l_1 * l_2 * theta_1_dot**2 * np.sin(dtheta) - m_2 * g * l_2 * np.sin(theta_2)])
 
-
-
 def compute_f_vector(s, F, pendulum_params):
     '''
     Implements the function f(s, F) from the derivation.
@@ -75,8 +70,6 @@ def compute_f_vector(s, F, pendulum_params):
 
     return np.array([x_0_dot, theta_1_dot, theta_2_dot, x_0_ddot, theta_1_ddot, theta_2_ddot])
 
-
-
 def compute_kinetic_energy(s, pendulum_params):
     '''
     Computes the kinetic energy T using the quadratic form.
@@ -94,8 +87,6 @@ def compute_kinetic_energy(s, pendulum_params):
 
     T = (1 / 2) * q_dot.dot(A).dot(q_dot)
     return T
-
-
 
 def compute_potential_energy(s, pendulum_params):
     '''
@@ -117,8 +108,6 @@ def compute_potential_energy(s, pendulum_params):
     V = - g * (Mm * l_1 * np.cos(theta_1) + m_2 * l_2 * np.cos(theta_2))
     return V
 
-
-
 def compute_total_energy(s, pendulum_params):
     '''
     Computes the total energy E = T + V.
@@ -134,8 +123,6 @@ def compute_total_energy(s, pendulum_params):
     V = compute_potential_energy(s, pendulum_params)
 
     return T + V
-
-
 
 def numerically_integrate(s, F, pendulum_params, dt=0.1):
     '''
