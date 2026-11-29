@@ -2,7 +2,7 @@ import numpy as np
 
 import matplotlib.pyplot as plt
 from utils import plot_style as ps
-ps.use_style(context="notebook", palette="muted")  # Use the project style for plots
+ps.use_style(context="notebook", palette="high-vis")  # Use the project style for plots
 
 import tqdm
 
@@ -11,42 +11,43 @@ from physics import phys
 # This is just a quick test to see if energy is conserved over time for different values of dt.
 # Also helpful to find the suitable value of dt for the simulation!
 
+SIMULATION_TIME = 60 # s
+
 # Initial conditions
 s_0 = np.array([0, 0.05, -0.05, 0, 0, 0])
+pendulum_params = (1, 1, 0.1, 1, 0.1, 0)
 
-# Plot the relative error over time on a log scale for different values of dt
-dts = [0.0001, 0.0005, 0.001, 0.005, 0.01]
-fig, ax = plt.subplots()
+dts = np.linspace(0.0001, 0.001, 10)
+final_relative_errors = np.empty(dts.shape)
+
+fig, ax = plt.subplots(2, 1)
 for dt in dts:
-    time_arr = np.arange(0, 60, dt) # Simulate 1 minute of motion
-    energies = np.empty(time_arr.shape)
-    relative_errors = np.empty(time_arr.shape)
-    s_arr = np.array([s_0 for x in range(len(time_arr))])
+    times = []
+    s = s_0.copy()
+    energies = []
 
-    for i in tqdm.tqdm(range(len(time_arr))):
-        if i == 0:
-            s_current = s_arr[i]
-        else:
-            s_current = phys.numerically_integrate(s=s_arr[i-1], F=0, pendulum_params=phys.DEFAULT_PENDULUM_PARAMS, dt=dt)
+    for n in tqdm.tqdm(range(int(SIMULATION_TIME / dt))):
+        times.append(n*dt)
+        energies.append(phys.compute_total_energy(s, pendulum_params))
+        s = phys.numerically_integrate(s, 0, pendulum_params, dt)
 
-        s_arr[i] = s_current
+    energies = np.array(energies)
+    relative_errors = (energies - energies[0]) / energies[0]
 
-        E_current = phys.compute_total_energy(s=s_current, pendulum_params=phys.DEFAULT_PENDULUM_PARAMS)
+    final_relative_errors[np.where(dts == dt)] = relative_errors[-1]
 
-        energies[i] = E_current
+    ax[0].plot(times, relative_errors, label=f"dt={dt}")
 
-        if i == 0:
-            relative_errors[i] = 0
-        else:
-            relative_errors[i] = abs(E_current - energies[0]) / abs(energies[0])
+ax[0].set_xlabel("$t$ (s)")
+ax[0].set_ylabel("Relative energy error")
+ax[1].plot(dts, final_relative_errors, label="Observed scaling")
+ax[1].set_xlabel("dt (s)")
+ax[1].set_ylabel("Final relative energy error")
 
-    ax.plot(time_arr, relative_errors, label=f"$dt = {dt}$ s")
+# Error should scale as dt^4
+expected_scaling = final_relative_errors[-1] * (dts / dts[-1]) ** 4
+ax[1].plot(dts, expected_scaling, "--", label="Expected scaling")
+ax[1].legend()
 
-ax.set_xlabel("$t$ (s)")
-ax.set_ylabel("$\\frac{|E(t) - E(0)|}{|E(0)|}$")
-ax.set_yscale("log")
-ax.legend()
 ps.savefig(fig, "energy_conservation_test")
 plt.show()
-
-# Turns out that dt=0.001 is a good value. It keeps the relative error low, and lower values approach machine error (1e-16) and give negligible benefit...

@@ -55,8 +55,7 @@ from scratch.
 
 - **M1 — Physics simulator:** Lagrangian derivation of cart + double pendulum (point masses),
   equations of motion as M(q) q̈ = f(q, q̇, u), own RK4 integrator, animation.
-  *Check:* with no friction/force, energy is conserved, with drift scaling ~dt⁴. Small oscillations
-  match linearized normal modes.
+  *Check:* with no friction/force, energy is conserved, with drift scaling ~dt⁴. Small oscillations match linearized normal modes.
 - **M2 — Neural network from scratch:** MLP, hand-derived backprop, SGD then Adam, toy fits.
   *Check:* analytic vs finite-difference gradients agree to ~1e-6 relative error.
 - **M3 — Control on the easy case:** env wrapper (reset/step/reward), single pendulum on cart,
