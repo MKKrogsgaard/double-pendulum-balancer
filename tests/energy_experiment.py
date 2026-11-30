@@ -39,10 +39,10 @@ for dt in dts:
     ax[0].plot(times, relative_errors, label=f"dt={dt}")
 
 ax[0].set_xlabel("$t$ (s)")
-ax[0].set_ylabel("$\Delta E(t)$")
+ax[0].set_ylabel("$\Delta E(t) / E(0)$")
 ax[1].plot(dts, final_relative_errors, label="Observed scaling")
-ax[1].set_xlabel("dt (s)")
-ax[1].set_ylabel("$\Delta E(T)$")
+ax[1].set_xlabel("$\Delta t$ (s)")
+ax[1].set_ylabel("$\Delta E(T) / E(0)$")
 
 # Error should scale as dt^4
 expected_scaling = final_relative_errors[-1] * (dts / dts[-1]) ** 4
