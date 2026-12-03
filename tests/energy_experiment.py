@@ -2,7 +2,7 @@ import numpy as np
 
 import matplotlib.pyplot as plt
 from utils import plot_style as ps
-ps.use_style(context="notebook", palette="high-vis")  # Use the project style for plots
+ps.use_style(context="notebook", palette="std-colors")  # Use the project style for plots
 
 import tqdm
 

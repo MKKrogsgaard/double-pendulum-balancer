@@ -33,7 +33,7 @@ GOLDEN = (5**0.5 - 1) / 2  # height / width ≈ 0.618
 WIDTHS = {"single": 3.5, "double": 7.0, "notebook": 6.0}
 
 # Scienceplots palettes
-PALETTES = ("bright", "vibrant", "muted", "high-contrast", "high-vis", "std-colors")
+PALETTES = ("bright", "vibrant", "muted", "high-contrast", "high-vis", "std-colors", "light", "retro", "discrete-rainbow")
 
 
 def is_latex_available():
