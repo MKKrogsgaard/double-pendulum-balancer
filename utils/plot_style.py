@@ -23,6 +23,7 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import scienceplots  # Registers the scienceplots styles with matplotlib
+from cycler import cycler
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLOT_DIR = REPO_ROOT / "plots"
@@ -33,7 +34,12 @@ GOLDEN = (5**0.5 - 1) / 2  # height / width ≈ 0.618
 WIDTHS = {"single": 3.5, "double": 7.0, "notebook": 6.0}
 
 # Scienceplots palettes
-PALETTES = ("bright", "vibrant", "muted", "high-contrast", "high-vis", "std-colors", "light", "retro", "discrete-rainbow")
+SCIENCE_PALETTES = ("bright", "vibrant", "muted", "high-contrast", "high-vis", "std-colors", "light", "retro", "discrete-rainbow")
+CUSTOM_PALETTES = {
+    "okabe-ito": ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
+                  "#0072B2", "#D55E00", "#CC79A7", "#000000"]
+}
+PALETTES = SCIENCE_PALETTES + tuple(CUSTOM_PALETTES)
 
 
 def is_latex_available():
@@ -59,11 +65,13 @@ def use_style(latex: bool | None = None, context: str = "notebook", palette: str
     if latex is None:
         latex = is_latex_available()
 
-    styles = ["science", palette]
+    styles = ["science"]
     if context == "notebook":
         styles.append("notebook")
     if not latex:
         styles.append("no-latex")
+    if palette in SCIENCE_PALETTES: # If the selected color palette is included in scienceplots, we add it here
+        styles.append(palette)
 
     plt.style.use("default") # Reset so repeated calls don't stack settings!
     plt.style.use(styles)
@@ -79,6 +87,8 @@ def use_style(latex: bool | None = None, context: str = "notebook", palette: str
         "legend.handlelength": 1.8,
         "grid.alpha": 0.3
     })
+    if palette in CUSTOM_PALETTES: # If the palette is one of the custom palettes, we set the color cycle to it manually
+        mpl.rcParams["axes.prop_cycle"] = cycler(color=CUSTOM_PALETTES[palette])
 
 
 def figsize(width: str | float = "single", aspect: float = GOLDEN,
