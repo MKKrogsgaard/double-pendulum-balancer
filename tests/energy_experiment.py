@@ -11,11 +11,11 @@ from physics import phys
 # This is just a quick test to see if energy is conserved over time for different values of dt.
 # Also helpful to find the suitable value of dt for the simulation!
 
-SIMULATION_TIME = 30 # s
-N_SAMPLES = 10
+SIMULATION_TIME = 10 # s
+N_SAMPLES = 20
 
-# Initial conditions
-S_0 = np.array([0, 0.05, -0.05, 0, 0, 0])
+# Initial conditions (random perturbations are added later)
+S_0 = np.array([0, np.pi, 0, 0, 1, -10])
 PENDULUM_PARAMS = (1, 1, 0.1, 1, 0.1, 0)
 
 dts = np.logspace(-4, -2, 30, base=10) # dts from 0.0001 to 0.01 seconds
@@ -58,16 +58,23 @@ dts_arr = np.asarray(dts)
 drifts = np.abs(np.asarray(mean_energy_drifts))
 stds = np.asarray(mean_energy_drift_std)
 
-slope, intercept = np.polyfit(np.log(dts_arr), np.log(drifts), 1)
-
 fig, ax = plt.subplots()
 ax.errorbar(dts_arr, drifts, yerr=stds, fmt='o', capsize=5, label="Observed |ΔE/E₀|")
 
-# Reference power laws, anchored at the middle point
-i_ref = len(dts_arr) // 2
-for p, style in [(4, '--'), (5, ':')]:
-    ref = drifts[i_ref] * (dts_arr / dts_arr[i_ref])**p
-    ax.plot(dts_arr, ref, style, label=rf"$\propto \Delta t^{p}$")
+# Reference power laws dt^4 and dt^5 fitted to the data for comparison
+import scipy.optimize as opt
+def p_4(x, a):
+    return a*x**4
+
+def p_5(x, a):
+    return a*x**5
+
+# Fit the power laws to the data
+popt_4, cov_4 = opt.curve_fit(p_4, dts_arr, drifts, sigma=stds, absolute_sigma=True)
+popt_5, cov_5 = opt.curve_fit(p_5, dts_arr, drifts, sigma=stds, absolute_sigma=True)
+
+ax.plot(dts_arr, p_4(dts_arr, *popt_4), '--', label=r"$\propto \Delta t^4$")
+ax.plot(dts_arr, p_5(dts_arr, *popt_5), '--', label=r"$\propto \Delta t^5$")
 
 ax.set_xscale("log")
 ax.set_yscale("log")
