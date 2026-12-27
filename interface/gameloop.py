@@ -151,7 +151,6 @@ def main():
     running = True
 
     while running:
-        frame_DeltaT = clock.tick(FPS) / 1000 # Time since last frame in seconds
         # 1. Handle input
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
